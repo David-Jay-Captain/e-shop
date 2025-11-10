@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products | Doriana Tech Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+      color: #333;
+    }
+    header {
+      background-color: #007bff;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 15px;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      padding: 30px 20px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 25px;
+    }
+    .product {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .product:hover {
+      transform: scale(1.05);
+    }
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .product h3 {
+      margin: 10px 0 5px 0;
+    }
+    .product p {
+      margin: 5px 0 10px 0;
+      font-weight: bold;
+      color: #007bff;
+    }
+    .add-btn {
+      background-color: #007bff;
+      color: white;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .add-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Doriana Tech Store</h1>
+    <nav>
+      <a href="login.html">Login</a>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+      <a href="payment.html">Payment</a>
+      <a href="receipt.html">Receipt</a>
+      <a href="contactus.html">Contact Us</a>
+      <a href="aboutus.html">About Us</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="text-align:center;">Our Products</h2>
+    <div class="products" id="products-container">
+      <!-- Products will be loaded here dynamically -->
+    </div>
+  </main>
+
+  <script>
+    // Product list
+    const products = [
+      {name:"Laptop", price:50000, img:"https://cdn.mos.cms.futurecdn.net/2tUFbYZE9swbpVoCKsTRia-840-80.jpg.webp"},
+      {name:"Smartphone", price:30000, img:"https://cdn.mos.cms.futurecdn.net/NjZxFndfkNT4FFjaCHkcvg-840-80.jpg.webp"},
+      {name:"Tablet", price:25000, img:"https://cdn.mos.cms.futurecdn.net/sCE8muEHU6wesgkRZF4oHJ-840-80.jpg.webp"},
+      {name:"Smartwatch", price:8000, img:"https://cdn.mos.cms.futurecdn.net/JqgK7YdAiuk8Z32Pnxhb74-840-80.jpg.webp"},
+      {name:"Headphones", price:5000, img:"https://cdn.mos.cms.futurecdn.net/GWFmQkkbZVeoSMntPxuvac-840-80.jpg.webp"},
+      {name:"Camera", price:40000, img:"https://cdn.mos.cms.futurecdn.net/KifZPaev5yrHErDC3VDuTD-840-80.jpg.webp"},
+      {name:"Keyboard", price:2500, img:"https://cdn.mos.cms.futurecdn.net/xeedXL3iL3R6gKawWgv8yL-840-80.jpg.webp"},
+      {name:"Mouse", price:1500, img:"https://cdn.mos.cms.futurecdn.net/oZAYZRjbWNEwDYpvvgcqVK-840-80.jpg.webp"},
+      {name:"External Hard Drive", price:6000, img:"https://cdn.mos.cms.futurecdn.net/LNKZGmuXmrUSvvnJmmbXeR-840-80.jpg.webp"},
+      {name:"USB Flash Drive 64GB", price:1000, img:"https://cdn.mos.cms.futurecdn.net/LkU7o9hNJxVdLoLAyuixxJ-840-80.jpg.webp"},
+      {name:"Monitor 24-inch", price:15000, img:"https://cdn.mos.cms.futurecdn.net/7UZcAbku3ZYnivMb6SbSYR-840-80.jpg.webp"},
+      {name:"Printer", price:12000, img:"https://cdn.mos.cms.futurecdn.net/YWysGGVYcgHLMs6PW32do9-840-80.jpg.webp"},
+      {name:"WiFi Router", price:4500, img:"https://cdn.mos.cms.futurecdn.net/DB8e5o8xjwHE4sB52B5rre-840-80.jpg.webp"},
+      {name:"Bluetooth Speaker", price:3500, img:"https://cdn.mos.cms.futurecdn.net/JABWT9C3Cv3Ckvew8yhMLg-840-80.png.webp"},
+      {name:"VR Headset", price:35000, img:"https://cdn.mos.cms.futurecdn.net/HL7eQYrDRbTqZ2FRany66N-840-80.jpg.webp"},
+      {name:"Gaming Console", price:45000, img:"https://cdn.mos.cms.futurecdn.net/8k8jLSE5sXCX8NTYq37m7a-840-80.jpg.webp"},
+      {name:"Projector", price:20000, img:"https://cdn.mos.cms.futurecdn.net/kcwxBqqajBdpg2QcQ3oXzQ-840-80.jpg.webp"},
+      {name:"Graphics Tablet", price:18000, img:"https://cdn.mos.cms.futurecdn.net/sCE8muEHU6wesgkRZF4oHJ-840-80.jpg.webp"},
+      {name:"Power Bank 20,000mAh", price:3000, img:"https://cdn.mos.cms.futurecdn.net/FxnFwvRVfcrKkRLmnw82Nj-970-80.jpg.webp"}
+    ];
+
+    const container = document.getElementById("products-container");
+
+    // Load products dynamically
+    products.forEach(item => {
+      const div = document.createElement("div");
+      div.classList.add("product");
+      div.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <h3>${item.name}</h3>
+        <p>KES ${item.price.toLocaleString()}</p>
+        <button class="add-btn" onclick="addToCart('${item.name}', ${item.price})">Add to Cart</button>
+      `;
+      container.appendChild(div);
+    });
+
+    // Add to Cart function
+    function addToCart(product, price) {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart.push({ product, price });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert(product + " added to cart!");
+    }
+  </script>
+
+</body>
+</html>

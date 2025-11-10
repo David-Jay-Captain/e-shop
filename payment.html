@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment | Doriana Tech Store</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    header {
+      background-color: #007bff;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { margin:0; font-size:24px; }
+    nav a { color:white; text-decoration:none; margin-left:15px; font-weight:bold; }
+    nav a:hover { text-decoration:underline; }
+
+    main {
+      padding: 30px 20px;
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      margin-top: 40px;
+    }
+
+    h2 { text-align:center; margin-bottom:20px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover { background-color: #0056b3; }
+
+    .empty-cart-msg {
+      text-align: center;
+      font-size: 18px;
+      color: #555;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Doriana Tech Store</h1>
+    <nav>
+      <a href="login.html">Login</a>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+      <a href="payment.html">Payment</a>
+      <a href="receipt.html">Receipt</a>
+      <a href="contactus.html">Contact Us</a>
+      <a href="aboutus.html">About Us</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Payment</h2>
+    <div id="payment-form-container"></div>
+  </main>
+
+  <script>
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const container = document.getElementById('payment-form-container');
+
+    if(cart.length === 0) {
+      container.innerHTML = '<div class="empty-cart-msg">Your cart is empty. Please add items before proceeding to payment.</div>';
+    } else {
+      // Display total amount
+      let total = cart.reduce((sum, item) => sum + item.price, 0);
+
+      container.innerHTML = `
+        <p>Total Amount: <strong>KES ${total.toLocaleString()}</strong></p>
+        <input type="text" id="fullname" placeholder="Full Name" required>
+        <select id="paymentMethod">
+          <option value="">Select Payment Method</option>
+          <option value="mpesa">M-Pesa</option>
+          <option value="creditcard">Credit Card</option>
+        </select>
+        <input type="text" id="mpesaNumber" placeholder="M-Pesa Number" style="display:none;">
+        <input type="text" id="cardNumber" placeholder="Card Number" style="display:none;">
+        <input type="text" id="expiry" placeholder="Expiry Date (MM/YY)" style="display:none;">
+        <input type="text" id="cvv" placeholder="CVV" style="display:none;">
+        <input type="text" id="mobileNumber" placeholder="Mobile Number" required>
+        <textarea id="homeAddress" placeholder="Home Address" rows="3" required></textarea>
+        <button onclick="processPayment()">Pay Now</button>
+      `;
+
+      const paymentMethod = document.getElementById('paymentMethod');
+      const mpesaNumber = document.getElementById('mpesaNumber');
+      const cardNumber = document.getElementById('cardNumber');
+      const expiry = document.getElementById('expiry');
+      const cvv = document.getElementById('cvv');
+
+      paymentMethod.addEventListener('change', () => {
+        if(paymentMethod.value === 'mpesa') {
+          mpesaNumber.style.display = 'block';
+          cardNumber.style.display = 'none';
+          expiry.style.display = 'none';
+          cvv.style.display = 'none';
+        } else if(paymentMethod.value === 'creditcard') {
+          mpesaNumber.style.display = 'none';
+          cardNumber.style.display = 'block';
+          expiry.style.display = 'block';
+          cvv.style.display = 'block';
+        } else {
+          mpesaNumber.style.display = 'none';
+          cardNumber.style.display = 'none';
+          expiry.style.display = 'none';
+          cvv.style.display = 'none';
+        }
+      });
+    }
+
+    function processPayment() {
+      const fullname = document.getElementById('fullname').value;
+      const paymentMethod = document.getElementById('paymentMethod').value;
+      const mpesaNumber = document.getElementById('mpesaNumber').value;
+      const cardNumber = document.getElementById('cardNumber').value;
+      const expiry = document.getElementById('expiry').value;
+      const cvv = document.getElementById('cvv').value;
+      const mobileNumber = document.getElementById('mobileNumber').value;
+      const homeAddress = document.getElementById('homeAddress').value;
+
+      if(!fullname || !paymentMethod || !mobileNumber || !homeAddress) {
+        alert("Please fill in all required fields.");
+        return;
+      }
+
+      if(paymentMethod === 'mpesa' && !mpesaNumber) {
+        alert("Please enter your M-Pesa number.");
+        return;
+      }
+
+      if(paymentMethod === 'creditcard' && (!cardNumber || !expiry || !cvv)) {
+        alert("Please fill in all credit card details.");
+        return;
+      }
+
+      // Simulate successful payment
+      alert("Payment Successful!");
+      localStorage.setItem('paymentSuccess', 'true'); // Mark payment success
+      localStorage.setItem('paymentDetails', JSON.stringify({
+        fullname, paymentMethod, mobileNumber, homeAddress,
+        ...(paymentMethod === 'mpesa' ? {mpesaNumber} : {cardNumber, expiry, cvv})
+      }));
+      window.location.href = 'receipt.html';
+    }
+  </script>
+
+</body>
+</html>

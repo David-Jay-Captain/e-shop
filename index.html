@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doriana Tech Store</title>
+  <style>
+    /* General Styles */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: url('laptop-background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #333;
+    }
+
+    /* Header & Navigation */
+    header {
+      background-color: rgba(0,0,50,0.85);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 15px;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Content */
+    main {
+      padding: 30px 20px;
+      background-color: rgba(255,255,255,0.85);
+      min-height: calc(100vh - 80px);
+      text-align: center;
+    }
+
+    .intro h2 {
+      font-size: 36px;
+      margin-bottom: 15px;
+    }
+    .intro p {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    .shop-btn {
+      background-color: #007bff;
+      color: white;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .shop-btn:hover {
+      background-color: #0056b3;
+    }
+
+    /* Featured Products Preview */
+    .products-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 25px;
+      margin-top: 40px;
+    }
+    .product {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .product:hover {
+      transform: scale(1.05);
+    }
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .product h3 {
+      margin: 10px 0 5px 0;
+      font-size: 18px;
+    }
+    .product p {
+      margin: 5px 0 10px 0;
+      font-weight: bold;
+      color: #007bff;
+    }
+    .add-btn {
+      background-color: #007bff;
+      color: white;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .add-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>Doriana Tech Store</h1>
+    <nav>
+      <a href="login.html">Login</a>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+      <a href="payment.html">Payment</a>
+      <a href="receipt.html">Receipt</a>
+      <a href="aboutus.html">Contact Us</a>
+      <a href="aboutus.html">About Us</a>
+    </nav>
+  </header>
+
+  <!-- Main Section -->
+  <main>
+    <div class="intro">
+      <h2>Welcome to Doriana Tech Store</h2>
+      <p>Your one-stop shop for the latest gadgets and electronics in Kenya!</p>
+      <button class="shop-btn" onclick="window.location.href='products.html'">Proceed to Shopping</button>
+    </div>
+
+    <h2>Featured Products</h2>
+    <div class="products-preview" id="featured-products">
+      <!-- Products will be loaded here dynamically -->
+    </div>
+  </main>
+
+  <script>
+    // Featured products array
+    const featuredProducts = [
+      { name: "Laptop", price: 50000, img: "https://cdn.mos.cms.futurecdn.net/MjUjNiFhGnbXb9QU78u8Sc-1200-80.jpg.webp" },
+      { name: "Smartphone", price: 30000, img: "https://cdn.mos.cms.futurecdn.net/NjZxFndfkNT4FFjaCHkcvg-840-80.jpg.webp" },
+      { name: "Tablet", price: 25000, img: "https://cdn.mos.cms.futurecdn.net/apXdZvvcCqoQqDhPGw7Vbf-840-80.jpg.webp" },
+      { name: "Smartwatch", price: 8000, img: "https://cdn.mos.cms.futurecdn.net/K2FSoQEcVHX9j8yhhnymic-840-80.jpg.webp" },
+      { name: "Headphones", price: 5000, img: "https://cdn.mos.cms.futurecdn.net/655xW9Q8GGXidk9qEsVmPj-840-80.jpg.webp" },
+      { name: "Camera", price: 40000, img: "https://cdn.mos.cms.futurecdn.net/RXLaDk9qitSdxdBefA8f9g-840-80.png.webp" }
+    ];
+
+    const container = document.getElementById("featured-products");
+
+    // Load featured products dynamically
+    featuredProducts.forEach(item => {
+      const div = document.createElement("div");
+      div.classList.add("product");
+      div.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <h3>${item.name}</h3>
+        <p>KES ${item.price.toLocaleString()}</p>
+        <button class="add-btn" onclick="addToCart('${item.name}', ${item.price})">Add to Cart</button>
+      `;
+      container.appendChild(div);
+    });
+
+    // Add to Cart function using LocalStorage
+    function addToCart(product, price) {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart.push({ product, price });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert(product + " added to cart!");
+    }
+  </script>
+
+</body>
+</html>

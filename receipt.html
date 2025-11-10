@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt | Doriana Tech Store</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    header {
+      background-color:ff #007b;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header h1 { margin:0; font-size:24px; }
+    nav a { color:white; text-decoration:none; margin-left:15px; font-weight:bold; }
+    nav a:hover { text-decoration:underline; }
+
+    main {
+      padding: 30px 20px;
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      margin-top: 40px;
+    }
+
+    h2 { text-align:center; margin-bottom:20px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .info { margin-bottom: 15px; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      text-align: center;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn:hover { background-color: #0056b3; }
+
+    .empty-msg {
+      text-align: center;
+      font-size: 18px;
+      margin-top: 50px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Doriana Tech Store</h1>
+    <nav>
+      <a href="login.html">Login</a>
+      <a href="index.html">Home</a>
+      <a href="products.html">Products</a>
+      <a href="cart.html">Cart</a>
+      <a href="payment.html">Payment</a>
+      <a href="receipt.html">Receipt</a>
+      <a href="contact.html">Contact Us</a>
+      <a href="about.html">About Us</a>
+    </nav>
+  </header>
+
+  <main id="receipt-container">
+    <h2>Receipt</h2>
+  </main>
+
+  <script>
+    const { jsPDF } = window.jspdf;
+    const container = document.getElementById('receipt-container');
+    const paymentSuccess = localStorage.getItem('paymentSuccess');
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const paymentDetails = JSON.parse(localStorage.getItem('paymentDetails')) || {};
+
+    if(!paymentSuccess || cart.length === 0) {
+      container.innerHTML += '<div class="empty-msg">No payment found or your cart was empty.</div>';
+    } else {
+      // Build receipt HTML
+      let tableHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price (KES)</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      let total = 0;
+      cart.forEach(item => {
+        tableHTML += `<tr><td>${item.product}</td><td>${item.price.toLocaleString()}</td></tr>`;
+        total += item.price;
+      });
+      tableHTML += `
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Total</th>
+              <th>${total.toLocaleString()}</th>
+            </tr>
+          </tfoot>
+        </table>
+      `;
+      container.innerHTML += tableHTML;
+
+      let detailsHTML = `
+        <div class="info"><strong>Full Name:</strong> ${paymentDetails.fullname}</div>
+        <div class="info"><strong>Mobile Number:</strong> ${paymentDetails.mobileNumber}</div>
+        <div class="info"><strong>Home Address:</strong> ${paymentDetails.homeAddress}</div>
+        <div class="info"><strong>Payment Method:</strong> ${paymentDetails.paymentMethod === 'mpesa' ? 'M-Pesa' : 'Credit Card'}</div>
+      `;
+      if(paymentDetails.paymentMethod === 'mpesa') {
+        detailsHTML += `<div class="info"><strong>M-Pesa Number:</strong> ${paymentDetails.mpesaNumber}</div>`;
+      } else if(paymentDetails.paymentMethod === 'creditcard') {
+        detailsHTML += `<div class="info"><strong>Credit Card Number:</strong> ${paymentDetails.cardNumber}</div>`;
+      }
+      container.innerHTML += detailsHTML;
+
+      container.innerHTML += `
+        <button class="btn" onclick="downloadReceipt()">Download Receipt</button>
+        <button class="btn" onclick="finishReceipt()">Finish</button>
+      `;
+    }
+
+    function finishReceipt() {
+      localStorage.removeItem('cart');
+      localStorage.removeItem('paymentSuccess');
+      localStorage.removeItem('paymentDetails');
+      alert("Thank you for your purchase! Your cart has been cleared.");
+      window.location.href = "index.html";
+    }
+
+    function downloadReceipt() {
+      const doc = new jsPDF();
+      let y = 10;
+      doc.setFontSize(18);
+      doc.text("Doriana Tech Store Receipt", 10, y);
+      y += 10;
+
+      // Customer info
+      doc.setFontSize(12);
+      doc.text(`Full Name: ${paymentDetails.fullname}`, 10, y); y += 6;
+      doc.text(`Mobile Number: ${paymentDetails.mobileNumber}`, 10, y); y += 6;
+      doc.text(`Home Address: ${paymentDetails.homeAddress}`, 10, y); y += 6;
+      doc.text(`Payment Method: ${paymentDetails.paymentMethod === 'mpesa' ? 'M-Pesa' : 'Credit Card'}`, 10, y); y += 6;
+      if(paymentDetails.paymentMethod === 'mpesa') {
+        doc.text(`M-Pesa Number: ${paymentDetails.mpesaNumber}`, 10, y); y += 6;
+      } else {
+        doc.text(`Credit Card Number: ${paymentDetails.cardNumber}`, 10, y); y += 6;
+      }
+
+      y += 6;
+      doc.text("Purchased Items:", 10, y); y += 6;
+
+      // Table header
+      doc.text("Product", 10, y);
+      doc.text("Price (KES)", 120, y);
+      y += 6;
+
+      let total = 0;
+      cart.forEach(item => {
+        doc.text(item.product, 10, y);
+        doc.text(item.price.toLocaleString(), 120, y);
+        total += item.price;
+        y += 6;
+      });
+
+      y += 6;
+      doc.text(`Total: KES ${total.toLocaleString()}`, 10, y);
+
+      doc.save(`Doriana_Tech_Receipt_${new Date().toISOString().slice(0,10)}.pdf`);
+    }
+  </script>
+
+</body>
+</html>
